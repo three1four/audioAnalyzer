@@ -3,4 +3,8 @@ project(audioAnalyzer)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(audioAnalyzer main.cpp)
+add_executable(audioAnalyzer main.cpp
+        WavReader.cpp
+        WavReader.h
+        AudioAnalysis.cpp
+        AudioAnalysis.h)

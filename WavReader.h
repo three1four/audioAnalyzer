@@ -1,0 +1,26 @@
+#pragma once
+#include <vector>
+#include <cstdint>
+#include <string>
+#include <optional>
+
+
+
+
+
+struct wavFormat{
+    uint16_t audioFormat;
+    uint16_t channels;
+    uint32_t sampleRate;
+    uint32_t byteRate;
+    uint16_t blockAlign;
+    uint16_t bitsPerSample;
+};
+
+struct wavData {
+    wavFormat format;
+    std::vector<double>samples;
+};
+
+
+std::optional <wavData> readWav(const std::string& filename);
