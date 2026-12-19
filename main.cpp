@@ -116,6 +116,8 @@ void readWav(const std::string& filename) {
 
 
     wavFormat audio{};
+    std::vector<double>samples;
+    bool dataLoaded = false;
 
     while (file.read(buffer, 4)) {
         chunkID = std::string (buffer,4);
@@ -176,7 +178,27 @@ void readWav(const std::string& filename) {
                 std::cout<<"Failed to skip\n";
                 return;
             }
-        }
+        } else if (chunkID == "data") {
+            if (audio.audioFormat == 1 && audio.bitsPerSample == 16 && audio.channels == 1 && audio.sampleRate != 0 && audio.blockAlign ==2 && chunkSize %2 ==0) {
+                int32_t sampleCount = chunkSize / 2;
+                samples.reserve(sampleCount);
+                int16_t sample;
+
+                for (int i = 0; i <sampleCount;i++) {
+                    if (!file.read(reinterpret_cast<char*>(&sample), 2)) {
+                        std::cout<<"Failed to read\n";
+                        return;
+                    }
+                    double normalized = sample /32768.0;
+                    samples.push_back(normalized);
+                }
+                dataLoaded = true;
+                break;
+            }
+                std::cout<<"Unsupported audio format\n";
+                return;
+
+            }
         else {
             if (!file.seekg(chunkSize+(chunkSize%2), std::ios::cur) ){
                 std::cout<<"Failed to skip chunk\n";
@@ -185,7 +207,14 @@ void readWav(const std::string& filename) {
 
         }
     }
-
+    if (!dataLoaded) {
+        std::cout<<"No audio data found\n";
+        return;
+    }
+    std::cout<<"Mean: "<<mean(samples)<<"\n";
+    std::cout<<"Peak: "<<peak(samples)<<"\n";
+    std::cout<<"RMS: "<<rms(samples)<<"\n";
+    std::cout<<"Duration: "<<duration(samples.size(), audio.sampleRate)<<" seconds\n";
 
 
     }
@@ -193,6 +222,6 @@ void readWav(const std::string& filename) {
 
 
 int main() {
-    readWav("chimes.wav");
+    readWav("test.wav");
     return 0;
 }

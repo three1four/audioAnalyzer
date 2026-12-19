@@ -1,0 +1,25 @@
+# CLion settings
+.idea/
+
+# CMake build directories
+cmake-build-*/
+build/
+
+# Compiled files
+*.exe
+*.o
+*.obj
+*.out
+*.dll
+*.so
+*.a
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local CMake configuration
+CMakeUserPresets.json
+
+*.ini
+*.wav
