@@ -79,31 +79,35 @@ bool readFmt(std::ifstream &file, wavFormat& audio) {
 
 bool readSample(std::ifstream &file,
                 uint32_t chunkSize,
-                std::vector<double>&samples,
+                std::vector<std::vector<double>>&samples,
                 const wavFormat& audio) {
 
-    if (audio.audioFormat != 1 ||
+        if (audio.audioFormat != 1 ||
                 audio.bitsPerSample != 16 ||
-                audio.channels != 1 ||
+                audio.channels != 1 &&
+                audio.channels != 2 ||
                 audio.sampleRate == 0 ||
-                audio.blockAlign !=2 ||
-                chunkSize %2 !=0) {
+                audio.blockAlign != audio.channels * (audio.bitsPerSample/8) ||
+                chunkSize % audio.blockAlign !=0) {
         std::cout << "Unsupported audio format\n";
         return false;
                 }
-
-    int32_t sampleCount = chunkSize / 2;
-    samples.reserve(sampleCount);
+    samples.resize(audio.channels);
+    int32_t sampleCount = chunkSize / (audio.bitsPerSample/8);
     int16_t sample;
 
+    for (auto& channel: samples) {
+        channel.reserve(sampleCount/audio.channels); //reserve frame count
+    }
+
     for (int i = 0; i <sampleCount;i++) {
+        int channel = i % audio.channels;
         if (!readValue(file, sample)) {
             std::cout<<"Failed to read\n";
             return false;
         }
-
         double normalized = sample /32768.0;
-        samples.push_back(normalized);
+        samples[channel].push_back(normalized);
     }
 
     return true;
@@ -168,6 +172,6 @@ std::optional <wavData> readWav(const std::string& filename) {
         return std::nullopt;
 
     }
-    return data; //explicitly uses std::move() to
+    return data; //explicitly uses std::move() to "transfer ownership"
 
 }

@@ -19,7 +19,7 @@ struct wavFormat{
 
 struct wavData {
     wavFormat format;
-    std::vector<double>samples;
+    std::vector<std::vector<double>>samples; //2d Arr for stereo support
 };
 
 
