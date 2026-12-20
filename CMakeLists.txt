@@ -7,4 +7,6 @@ add_executable(audioAnalyzer main.cpp
         WavReader.cpp
         WavReader.h
         AudioAnalysis.cpp
-        AudioAnalysis.h)
+        AudioAnalysis.h
+        spectralAnalysis.cpp
+        spectralAnalysis.h)

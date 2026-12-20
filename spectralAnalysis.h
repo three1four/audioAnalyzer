@@ -1,0 +1,10 @@
+#pragma once
+#include <vector>
+#include <cstdint>
+#include <complex>
+
+
+std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients);
+std::vector <std::complex<double>> dft (const std::vector<double>& samples);
+std::vector<double> frequencyAxis(std::size_t N, uint32_t sampleRate);
+double dominantFrequency(const std::vector<double>& amplitude, const std::vector<double>& frequency);

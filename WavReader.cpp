@@ -1,7 +1,7 @@
 #include <fstream>
 #include <iostream>
 #include <cstdint>
-#include "WavReader.h";
+#include "WavReader.h"
 
 
 
