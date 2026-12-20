@@ -1,28 +1,57 @@
 #include <iostream>
 #include "WavReader.h"
 #include "AudioAnalysis.h"
-#include "spectralAnalysis.h"
+#include "SpectralAnalysis.h"
 #include <complex>
+
+
+std::vector<double> generateSine(
+    double frequency,
+    double amplitude,
+    uint32_t sampleRate,
+    std::size_t N
+){
+    if (sampleRate == 0 || N == 0) {
+        return {};
+    }
+    std::vector<double>gen;
+    gen.resize(N);
+    double pi = std::numbers::pi;
+
+    for (size_t i = 0; i < N;i++) {
+        gen[i] = amplitude*(std::sin( (2*pi*frequency*i)/sampleRate));
+    }
+
+    return gen;
+
+}
+
 
 
 
 
 int main() {
-    std::vector<double> samples = {0, 0.5, 0, -0.5};
+    auto samples = generateSine(440.0,0.5,8000,800); //example
 
+    auto hann = hannWindow(samples.size());
+    auto window = applyWindow(samples, hann);
+    double gain = mean(hann);
 
-    auto coefficients = dft(samples);
-    auto amplitudes = amplitudeSpectrum(coefficients);
+    auto coefficients = dft(window);
+    auto amplitudes = amplitudeSpectrum(coefficients, gain);
     auto frequencies = frequencyAxis(samples.size(), 8000);
-
-    for (std::size_t i = 0; i < amplitudes.size(); i++) {
-        std::cout << frequencies[i] << " Hz: "
-                  << amplitudes[i] << "\n";
-    }
 
     std::cout << "Dominant frequency: "
               << dominantFrequency(amplitudes, frequencies)
               << " Hz\n";
+
+
+    std::cout<<"Peak spectral amplitude: "
+             <<peak(amplitudes)
+             <<"\n";
+
+    std::cout<<"RMS: " << rms(samples) << "\n";
+
 
 
 
@@ -58,8 +87,10 @@ int main() {
     std::cout<<"Peak: "<<peak(data -> samples[1])<<"\n";
     std::cout<<"RMS: "<<rms(data -> samples[1])<<"\n";
     std::cout<<"\nDuration: "<<duration(data -> samples[1].size(), data -> format.sampleRate) <<" seconds\n";
-    */
 
+
+    */
     return 0;
+
 }
 

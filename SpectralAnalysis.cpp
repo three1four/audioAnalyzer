@@ -1,10 +1,11 @@
-#include "spectralAnalysis.h"
+#include "SpectralAnalysis.h"
 
-std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients) {
-        if (coefficients.empty()) {
+std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients, double gain) {
+        if (coefficients.empty() || gain <=0) {
             return {};
         }
         std::vector<double>amp;
+
 
 
         std::size_t N = coefficients.size();
@@ -16,7 +17,7 @@ std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& c
         for (std::size_t i = 0;i<retain;i++) {
             bool isNyquist =(N % 2 == 0 && i == nyquist);
 
-            amp[i] = std::abs(coefficients[i])/coefficients.size();
+            amp[i] = (std::abs(coefficients[i])/coefficients.size())/gain ;
             if (i!=0 && !isNyquist) {
                 amp[i] = 2*amp[i];
             }
@@ -104,4 +105,40 @@ double dominantFrequency(const std::vector<double>& amplitude, const std::vector
     }
     return frequency[maxIndex];
 
+}
+
+
+std::vector<double> hannWindow(std::size_t N) { //hannes :(
+    if (N == 0) {
+        return {};
+    }
+    if (N ==1) {
+        return {1.0};
+    }
+
+    std::vector <double> hannes;
+    hannes.resize(N);
+    double pi = std::numbers::pi;
+
+    for (size_t i = 0; i < N ;i++) {
+        hannes[i] = 0.5 * (1 - std::cos(2*pi*i/(N-1)) );
+
+    }
+    return hannes;
+
+}
+
+std::vector<double>applyWindow(const std::vector<double>& samples, const std::vector<double>& window) {
+
+    if (samples.size()!= window.size() ) {
+        return {};
+    }
+    std::vector<double> applied;
+    applied.resize(samples.size());
+
+    for (std::size_t i=0;i<samples.size();i++) {
+
+        applied[i] = samples[i] * window[i];
+    }
+    return applied;
 }
