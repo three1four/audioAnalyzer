@@ -9,4 +9,6 @@ add_executable(audioAnalyzer main.cpp
         AudioAnalysis.cpp
         AudioAnalysis.h
         spectralAnalysis.cpp
-        spectralAnalysis.h)
+        spectralAnalysis.h
+        benchmark.cpp
+        benchmark.h)

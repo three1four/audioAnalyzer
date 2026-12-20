@@ -1,7 +1,10 @@
 #include "SpectralAnalysis.h"
 
-std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients, double gain) {
+std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients, double gain, std::size_t originalSize) {
         if (coefficients.empty() || gain <=0) {
+            return {};
+        }
+        if (originalSize > coefficients.size() || originalSize == 0) {
             return {};
         }
         std::vector<double>amp;
@@ -17,7 +20,7 @@ std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& c
         for (std::size_t i = 0;i<retain;i++) {
             bool isNyquist =(N % 2 == 0 && i == nyquist);
 
-            amp[i] = (std::abs(coefficients[i])/coefficients.size())/gain ;
+            amp[i] = (std::abs(coefficients[i])/originalSize)/gain ;
             if (i!=0 && !isNyquist) {
                 amp[i] = 2*amp[i];
             }
@@ -141,4 +144,92 @@ std::vector<double>applyWindow(const std::vector<double>& samples, const std::ve
         applied[i] = samples[i] * window[i];
     }
     return applied;
+}
+
+std::size_t nextPowerOfTwo(std::size_t N) {
+    if (N==0) {
+        return N;
+    }
+    std::size_t compare = 1;
+
+    while (compare < N) {
+        if (compare > std::numeric_limits<std::size_t>::max() / 2) { //max
+            return 0;
+        }
+        compare <<= 1;
+
+
+
+    }
+    return compare;
+}
+
+
+std::vector<std::complex<double>> prepareFftInput(const std::vector<double>& samples) {
+    std::size_t N = nextPowerOfTwo(samples.size());
+    if (N == 0) {
+        return {};
+    }
+    std::vector<std::complex<double>> valid;
+    valid.resize(N);
+
+    for (std::size_t i = 0;i<samples.size();i++) {
+        valid[i] = std::complex<double>(samples[i], 0);
+    }
+    return valid;
+
+
+
+}
+
+
+bool isPowerOfTwo(std::size_t N) {
+    return N!=0 && ( (N-1) & N ) == 0; //validate power of two. if power of two, (n-1) & n produces 0 (bitwise operation)
+}
+
+
+
+std::vector<std::complex<double>> fft(const std::vector<std::complex<double>>& samples) {
+
+
+
+    std::size_t N = samples.size();
+    if (!isPowerOfTwo(N)) {
+        return {};
+    }
+    if (N == 1) {
+        return samples;
+    }
+    std::vector<std::complex<double>> even;
+    std::vector<std::complex<double>> odd;
+
+    even.resize(N/2);
+    odd.resize(N/2);
+
+    for (std::size_t i = 0; i<N / 2;i++) {
+        even[i] = samples[2*i];
+        odd[i] = samples[2*i+1];
+    }
+    auto e = fft(even);
+
+    auto o = fft(odd);
+
+
+    std::vector<std::complex<double>> results;
+    results.resize(N);
+    double pi = std::numbers::pi;
+
+
+    for (std::size_t k = 0; k< N / 2; k++) {
+        double theta = 2*pi*k/N;
+        std::complex twiddle (std::cos(theta), -std::sin(theta));
+
+        auto t = twiddle * o[k];
+
+        results[k] = e[k] + t;
+        results[k + N / 2] = e[k] - t;
+
+    }
+    return results;
+
 }

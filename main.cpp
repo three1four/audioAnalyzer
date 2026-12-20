@@ -1,62 +1,23 @@
 #include <iostream>
 #include "WavReader.h"
-#include "AudioAnalysis.h"
-#include "SpectralAnalysis.h"
-#include <complex>
+#include "benchmark.h"
 
 
-std::vector<double> generateSine(
-    double frequency,
-    double amplitude,
-    uint32_t sampleRate,
-    std::size_t N
-){
-    if (sampleRate == 0 || N == 0) {
-        return {};
-    }
-    std::vector<double>gen;
-    gen.resize(N);
-    double pi = std::numbers::pi;
 
-    for (size_t i = 0; i < N;i++) {
-        gen[i] = amplitude*(std::sin( (2*pi*frequency*i)/sampleRate));
-    }
 
-    return gen;
 
-}
 
 
 
 
 
 int main() {
-    auto samples = generateSine(440.0,0.5,8000,800); //example
+    for (std::size_t N = 256; N <= 8192 ; N*=2) {
 
-    auto hann = hannWindow(samples.size());
-    auto window = applyWindow(samples, hann);
-    double gain = mean(hann);
-
-    auto coefficients = dft(window);
-    auto amplitudes = amplitudeSpectrum(coefficients, gain);
-    auto frequencies = frequencyAxis(samples.size(), 8000);
-
-    std::cout << "Dominant frequency: "
-              << dominantFrequency(amplitudes, frequencies)
-              << " Hz\n";
+        benchmark(N);
 
 
-    std::cout<<"Peak spectral amplitude: "
-             <<peak(amplitudes)
-             <<"\n";
-
-    std::cout<<"RMS: " << rms(samples) << "\n";
-
-
-
-
-
-
+    }
 
 
 
