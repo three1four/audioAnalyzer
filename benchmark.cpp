@@ -1,7 +1,5 @@
 #include "benchmark.h"
 #include "SpectralAnalysis.h"
-#include <iostream>
-
 
 
 

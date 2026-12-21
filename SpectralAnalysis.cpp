@@ -1,5 +1,9 @@
 #include "SpectralAnalysis.h"
 
+#include <algorithm>
+
+#include "AudioAnalysis.h"
+
 std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients, double gain, std::size_t originalSize) {
         if (coefficients.empty() || gain <=0) {
             return {};
@@ -190,9 +194,6 @@ bool isPowerOfTwo(std::size_t N) {
 
 
 std::vector<std::complex<double>> fft(const std::vector<std::complex<double>>& samples) {
-
-
-
     std::size_t N = samples.size();
     if (!isPowerOfTwo(N)) {
         return {};
@@ -231,5 +232,138 @@ std::vector<std::complex<double>> fft(const std::vector<std::complex<double>>& s
 
     }
     return results;
+
+}
+
+std::optional<spectrumData> analyzeSpectrum(const std::vector<double>& samples,uint32_t sampleRate,bool useWindow) {
+    if (sampleRate == 0 || samples.empty()) {
+        return std::nullopt;
+    }
+    spectrumData data {};
+
+    double gain = 1;
+    std::vector<double>applied = samples;
+    if (useWindow) {
+        auto window = hannWindow(applied.size());
+        gain = mean(window);
+        applied = applyWindow(samples, window);
+    }
+    if (gain <= 0 || applied.empty()) {
+        return std::nullopt;
+    }
+    std::vector<std::complex<double>> fftCoefficients = prepareFftInput(applied);
+    fftCoefficients = fft(fftCoefficients);
+
+    if (fftCoefficients.empty()) {
+        return std::nullopt;
+    }
+
+
+
+    data.originalSize = samples.size();
+    data.fftSize = fftCoefficients.size();
+    data.frequencies = frequencyAxis(fftCoefficients.size(), sampleRate);
+    data.amplitudes = amplitudeSpectrum(fftCoefficients,gain, data.originalSize);
+
+    if (data.amplitudes.size() != data.frequencies.size() || data.amplitudes.empty()) {
+        return std::nullopt;
+    }
+
+    data.dominantFrequency = dominantFrequency(data.amplitudes, data.frequencies);
+
+
+
+    return data;
+}
+
+double amplitudeToDb(double amplitude, double floorDb) {
+        if (amplitude <= 0) {
+            return floorDb;
+        }
+        double db = 20*std::log10(amplitude);
+        return std::max(floorDb, db);
+}
+
+std::vector<double> decibelSpectrum(const std::vector<double>& amplitudes, double floorDb) {
+std::vector<double> dbSpectrum(amplitudes.size());
+
+    for (std::size_t i = 0;i<amplitudes.size();i++) {
+        dbSpectrum[i] = amplitudeToDb(amplitudes[i], floorDb);
+    }
+        return dbSpectrum;
+}
+
+std::vector<spectralPeak> detectPeaks(const spectrumData& data, double thresholdDb) {
+
+    if (data.frequencies.size() != data.amplitudes.size() || data.frequencies.size() < 3) {
+        return {};
+    }
+
+    std::vector<spectralPeak> peak;
+
+    for (std::size_t i = 1;i<data.amplitudes.size() - 1;i++) {
+        if (data.amplitudes[i] > data.amplitudes[i-1] && data.amplitudes[i] > data.amplitudes[i+1]) {
+            double db = amplitudeToDb(data.amplitudes[i], -120.0);
+            if (db >= thresholdDb) {
+                peak.push_back( {data.frequencies[i],data.amplitudes[i],db});
+            }
+
+
+
+        }
+
+
+    }
+    return peak;
+
+}
+
+std::vector<double> extractFrame(const std::vector<double>& samples, std::size_t start, std::size_t frameSize) {
+    if (frameSize == 0 || start >= samples.size()) {
+        return{};
+    }
+
+
+    std::vector<double>extract;
+    extract.resize(frameSize);
+
+    for (std::size_t i = 0 ;i < frameSize;i++) {
+        if (i >= samples.size() - start) {
+            break;
+        }
+        extract [i] = samples[start + i];
+
+    }
+
+    return extract;
+}
+
+std::optional <stftData> stft( const std::vector<double>& samples, uint32_t sampleRate, std::size_t frameSize, std::size_t hopSize ) {
+        if (samples.empty() || sampleRate == 0 || frameSize == 0 || hopSize == 0 || hopSize > frameSize) {
+            return std::nullopt;
+        }
+
+        stftData data {};
+        data.frameSize = frameSize;
+        data.hopSize = hopSize;
+
+        for (std::size_t i = 0; i <samples.size(); i += hopSize) {
+            std::vector<double> extract = extractFrame(samples, i, frameSize);
+            std::optional<spectrumData> analyzed  = analyzeSpectrum(extract, sampleRate, true);
+            if (!analyzed) {
+                return std::nullopt;
+            }
+            if (i == 0) {
+                data.frequencies = analyzed->frequencies;
+            }
+            double time = static_cast<double>(i)/sampleRate;
+
+            data.times.push_back(time);
+            data.amplitudes.push_back((analyzed->amplitudes));
+
+        }
+    return data;
+
+
 
 }

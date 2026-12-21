@@ -1,8 +1,5 @@
-#include <fstream>
-#include <iostream>
-#include <cstdint>
 #include "WavReader.h"
-
+#include "SpectralAnalysis.h"
 
 
 template <typename T>
@@ -27,7 +24,7 @@ bool readHeader(std::ifstream & file) {
         std::cout <<"Invalid chunk identifier:";
         return false;
     }
-    std::cout <<"Chunk ID: "<<chunkID<<"\n";
+    //std::cout <<"Chunk ID: "<<chunkID<<"\n";
 
 
 
@@ -36,7 +33,7 @@ bool readHeader(std::ifstream & file) {
         std::cout<<"File failed to read\n";
         return false;
     }
-    std::cout <<"Chunk Size: " << chunkSize<<"\n";
+    //std::cout <<"Chunk Size: " << chunkSize<<"\n";
 
 
 
@@ -50,7 +47,7 @@ bool readHeader(std::ifstream & file) {
         std::cout<<"Invalid format\n";
         return false;
     }
-    std::cout<<"Format: " << format<<"\n";
+    //std::cout<<"Format: " << format<<"\n";
 
     return true;
 }
@@ -65,14 +62,14 @@ bool readFmt(std::ifstream &file, wavFormat& audio) {
                 !readValue(file, audio.bitsPerSample) ) {
         std::cout<<"Failed to read properties\n";
         return false;}
-
+/*
     std::cout<<"Audio Format: " <<audio.audioFormat<<"\n";
     std::cout<<"Channels: "<<audio.channels<<"\n";
     std::cout<<"Sample Rate: "<<audio.sampleRate<<"\n";
     std::cout<<"Byte Rate: " << audio.byteRate<<"\n";
     std::cout<<"Block Alignment: "<<audio.blockAlign<<"\n";
     std::cout<<"Bits Per Sample: "<<audio.bitsPerSample<<"\n";
-
+*/
     return true;
 }
 
@@ -130,13 +127,13 @@ std::optional <wavData> readWav(const std::string& filename) {
     bool dataLoaded = false;
     while (file.read(buffer, 4)) {
         chunkID = std::string (buffer,4);
-        std::cout <<"Found Chunk: "<<chunkID;
+        //std::cout <<"Found Chunk: "<<chunkID;
 
         if (!readValue(file, chunkSize)) {
             std::cout<<"\nFailed to read\n";
             return std::nullopt;
         }
-        std::cout<<" ("<<chunkSize<<" bytes)\n";
+        //std::cout<<" ("<<chunkSize<<" bytes)\n";
 
         if (chunkID == "fmt ") {
             if (chunkSize < 16) {
