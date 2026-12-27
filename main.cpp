@@ -4,6 +4,16 @@
 #include "WavReader.h"
 #include "benchmark.h"
 #include <fstream>
+#include <Qapplication>
+#include <QWidget>
+#include <QPushButton>
+#include <QLabel>
+#include <QVBoxLayout>
+#include <QFileDialog>
+#include <QString>
+#include <QComboBox>
+#include "SpectrogramWidget.h"
+#include "SpectrumWidget.h"
 
 
 bool exportSpectrogram(const stftData& data, const std::string& filePath) {
@@ -90,8 +100,120 @@ void analyzeAudio(const std::string& filePath, bool useWindow) {
 
 
 
-int main() {
-    analyzeAudio("chimes.wav", true);
+int main(int argc, char* argv[]) {
+    QApplication app(argc, argv);
+
+    QWidget window;
+    auto* draw = new SpectrumWidget(&window);
+    auto* gradient = new SpectrogramWidget(&window);
+
+    std::optional <wavData> audio;
+    std::optional <spectrumData> specter;
+
+    auto* button = new QPushButton("Open WAV File");
+    auto* label = new QLabel("No audio file loaded");
+    auto* layout = new QVBoxLayout(&window);
+
+    auto* sampleRateLabel = new QLabel("Sample Rate: --");
+    auto* channelsLabel = new QLabel("Channels: --");
+    auto* durationLabel = new QLabel("Duration: --");
+
+    auto* channelSelector = new QComboBox();
+    channelSelector->setEnabled(false);
+    auto* meanLabel = new QLabel("Mean: ");
+    auto* rmsLabel = new QLabel("RMS: ");
+    auto* peakLabel  = new QLabel("Peak: ");
+    auto* dominantFrequencyLabel = new QLabel("Dominant Frequency ");
+
+
+
+
+    layout -> addWidget(button);
+    layout -> addWidget(label);
+
+    layout ->addWidget(sampleRateLabel);
+    layout -> addWidget(channelsLabel);
+    layout -> addWidget(durationLabel);
+
+    layout ->addWidget(channelSelector);
+
+    layout ->addWidget(meanLabel);
+    layout ->addWidget(rmsLabel);
+    layout ->addWidget(peakLabel);
+    layout ->addWidget(dominantFrequencyLabel);
+
+    layout -> addWidget(draw);
+
+
+    layout -> addWidget(gradient);
+
+
+
+
+
+    QObject::connect(button, &QPushButton::clicked, &window, [&window, &audio, label, sampleRateLabel, channelsLabel, durationLabel, channelSelector]{
+
+        QString filePath = QFileDialog::getOpenFileName(&window,
+        "Open Audio File", "", "WAV Files (*.wav)");
+
+        if (filePath.isEmpty()) {
+            return;
+        }
+            auto tempAudio = readWav(filePath.toStdString());
+            if (!tempAudio) {
+                return;
+            }
+            audio = std::move(tempAudio);
+            label ->setText(filePath);
+
+
+            channelSelector -> clear();
+            if (audio->format.channels != 1) {
+                channelSelector->addItem("Left");
+                channelSelector->addItem("Right");
+            } else {
+                channelSelector ->addItem("Mono");
+            }
+            channelSelector ->setEnabled(true);
+
+            sampleRateLabel->setText(QString("Sample Rate: %1 Hz").arg(audio->format.sampleRate));
+            channelsLabel ->setText(QString("Channels: %1").arg(audio->format.channels));
+            durationLabel ->setText(QString("Duration: %1 seconds").arg(duration(audio->samples[0].size(),audio->format.sampleRate)));
+    });
+
+    QObject::connect(channelSelector, &QComboBox::currentIndexChanged, &window, [&, meanLabel, rmsLabel, peakLabel](int index ) {
+        if (!audio || index < 0 || static_cast<std::size_t> (index) >= audio->samples.size()) {
+            return;
+        }
+
+        specter = analyzeSpectrum(audio->samples[index], audio->format.sampleRate, true);
+        auto spectroData = stft(audio -> samples[index],audio -> format.sampleRate, 1024,512);
+        if (spectroData) {
+            gradient -> setSpectrogram(*spectroData);
+        }
+        if (!specter) {
+            return;
+        }
+
+        draw->setSpectrum(specter->frequencies, specter->amplitudes);
+        meanLabel->setText(QString("Mean: %1").arg(mean(audio->samples[index])));
+        rmsLabel -> setText(QString("RMS: %1").arg(rms(audio->samples[index])));
+        peakLabel-> setText(QString("Peak: %1").arg(peak(audio->samples[index])));
+        dominantFrequencyLabel->setText(QString("Dominant Frequency: %1 Hz").arg(specter->dominantFrequency));
+
+
+    });
+
+
+
+    window.setWindowTitle("Audio Analyzer");
+    window.resize(1000,700);
+    window.show();
+
+    return app.exec();
+
+
+    //analyzeAudio("chimes.wav", true);
 
 
 }

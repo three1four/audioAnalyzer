@@ -3,6 +3,16 @@ project(audioAnalyzer)
 
 set(CMAKE_CXX_STANDARD 20)
 
+
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
+
+
 add_executable(audioAnalyzer main.cpp
         WavReader.cpp
         WavReader.h
@@ -11,4 +21,10 @@ add_executable(audioAnalyzer main.cpp
         spectralAnalysis.cpp
         spectralAnalysis.h
         benchmark.cpp
-        benchmark.h)
+        benchmark.h
+        spectrumWidget.cpp
+        spectrumWidget.h
+        SpectrogramWidget.cpp
+        SpectrogramWidget.h)
+
+target_link_libraries(audioAnalyzer PRIVATE Qt6::Widgets)
