@@ -1,5 +1,8 @@
 #include "SpectrumWidget.h"
 #include "SpectralAnalysis.h"
+#include <algorithm>
+#include <cmath>
+#include <QPainter>
 
 SpectrumWidget::SpectrumWidget(QWidget* parent)
     : QWidget(parent) {
@@ -37,14 +40,14 @@ void SpectrumWidget::paintEvent(QPaintEvent *event) {
 
     QPointF previousPoint;
     bool hasPrevious = false;
-    if (minF>maxF) {
+    if (maxF <= minF || W <= 0 || H <= 0) {
         return;
     }
     std::vector<double>ticks = {20,50,100,200,500,1000,2000,5000,10000,20000};
     painter.setPen(QColor(180, 180, 185));
     for (double f : ticks) {
-        if (maxF <= minF || W <= 0 || H <= 0) {
-            return;
+        if (f < minF || f > maxF) {
+            continue;
         }
         double x = ((std::log10(f / minF) / std::log10(maxF/minF)   ) * W) + left;
         painter.drawLine(x, top, x, height() - bottom  );

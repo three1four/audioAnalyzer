@@ -4,7 +4,7 @@
 
 #include "AudioAnalysis.h"
 
-std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients, double gain, std::size_t originalSize) {
+std::vector<double> amplitudeSpectrum(const std::vector<std::complex<double>>& coefficients, std::size_t originalSize, double gain) {
         if (coefficients.empty() || gain <=0) {
             return {};
         }
@@ -107,7 +107,7 @@ double dominantFrequency(const std::vector<double>& amplitude, const std::vector
             maxIndex = i;
         }
     }
-    if (frequency[maxIndex] < 1e-10) {
+    if (amplitude[maxIndex] < 1e-10) {
         return 0.0;
     }
     return frequency[maxIndex];
@@ -263,7 +263,7 @@ std::optional<spectrumData> analyzeSpectrum(const std::vector<double>& samples,u
     data.originalSize = samples.size();
     data.fftSize = fftCoefficients.size();
     data.frequencies = frequencyAxis(fftCoefficients.size(), sampleRate);
-    data.amplitudes = amplitudeSpectrum(fftCoefficients,gain, data.originalSize);
+    data.amplitudes = amplitudeSpectrum(fftCoefficients,data.originalSize,gain);
 
     if (data.amplitudes.size() != data.frequencies.size() || data.amplitudes.empty()) {
         return std::nullopt;

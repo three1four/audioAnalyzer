@@ -25,6 +25,12 @@ add_executable(audioAnalyzer main.cpp
         spectrumWidget.cpp
         spectrumWidget.h
         SpectrogramWidget.cpp
-        SpectrogramWidget.h)
+        SpectrogramWidget.h
+        ConsoleAnalysis.cpp
+        ConsoleAnalysis.h
+        ExportCsv.cpp
+        ExportCsv.h
+        MainWindow.cpp
+        MainWindow.h)
 
 target_link_libraries(audioAnalyzer PRIVATE Qt6::Widgets)

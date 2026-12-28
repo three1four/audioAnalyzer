@@ -7,9 +7,9 @@
 struct spectrumData{
         std::vector<double>frequencies;
         std::vector<double>amplitudes;
-        double dominantFrequency;
-        std::size_t originalSize;
-        std::size_t fftSize;
+        double dominantFrequency = 0.0;
+        std::size_t originalSize = 0;
+        std::size_t fftSize = 0;
 };
 
 struct spectralPeak {

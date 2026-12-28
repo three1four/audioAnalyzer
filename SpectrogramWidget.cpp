@@ -72,17 +72,12 @@ void SpectrogramWidget::setSpectrogram(const stftData &data) {
     maxFrequency = data.frequencies.back();
     maxTime = data.times.back();
 
-
-
     this -> image  = QImage(W ,H,QImage::Format_RGB32);
 
     if (image.isNull()) {
-        image = QImage();
         update();
         return;
     }
-
-
 
     for (int x = 0; x < W; x++){
         for (int y = 0; y < H; y++ ) {
@@ -120,7 +115,7 @@ void SpectrogramWidget::paintEvent(QPaintEvent *event) {
     for (int i = 0; i <= 5 ; i++) {
         double t = i / 5.0 * maxTime;
         double x =  (t/ maxTime) * W + left;
-        painter.drawText(x,H + bottom, QString::number(t, 'f', 2));
+        painter.drawText(x - 5,H + bottom, QString::number(t, 'f', 2));
 
     }
     std::vector<double>freq = {0,5000,10000,15000,20000};
