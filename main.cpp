@@ -1,4 +1,5 @@
 #include <QApplication>
+#include "benchmark.h"
 #include "MainWindow.h"
 
 int main(int argc, char* argv[]) {
@@ -7,6 +8,5 @@ int main(int argc, char* argv[]) {
     window.show();
 
     return app.exec();
-
 }
 

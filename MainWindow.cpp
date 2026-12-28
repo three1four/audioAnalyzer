@@ -3,6 +3,7 @@
 #include <QFileDialog>
 #include <QVBoxLayout>
 #include <QLabel>
+#include <QFileInfo>
 #include "AudioAnalysis.h"
 
 
@@ -70,7 +71,7 @@ void MainWindow::openFile() {
         return;
     }
     audio = std::move(tempAudio);
-    filePathLabel ->setText(filePath);
+    filePathLabel ->setText(QFileInfo(filePath).fileName());
 
 
     channelSelector -> clear();

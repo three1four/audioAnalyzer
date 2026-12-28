@@ -40,7 +40,7 @@ std::vector<double> generateSine(
     return gen;
 
 }
-void benchmark(std::size_t N) {
+void test(std::size_t N) {
     auto samples = generateSine(440,0.5,8192,N); //example
     auto prepared = prepareFftInput(samples);
 
@@ -69,6 +69,11 @@ void benchmark(std::size_t N) {
         std::cout<<"Maximum Error: " << *maxError<<"\n\n";
     } else {
         std::cout<<"Invalid\n";
+    }
+}
+void benchmark() {
+    for (int i = 256; i <= 8192; i*=2) {
+        test(i);
     }
 
 }
